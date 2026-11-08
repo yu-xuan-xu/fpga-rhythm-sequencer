@@ -35,6 +35,8 @@ module display_ctrl (
     logic [7:0] seg_bpm_h, seg_bpm_t, seg_bpm_o, seg_sig;
     logic [7:0] seg_beat [3:0];  // beat slots 0-3
     logic [7:0] seg_edit_slot;
+    logic [1:0] edit_slot;
+    logic [3:0] edit_slot_digit;
 
     seven_segments_hex enc_bpm_h (.hex(bpm_h), .digit(seg_bpm_h));
     seven_segments_hex enc_bpm_t (.hex(bpm_t), .digit(seg_bpm_t));
@@ -47,7 +49,6 @@ module display_ctrl (
     seven_segments_hex enc_edit_slot (.hex(edit_slot_digit), .digit(seg_edit_slot));
 
     // current edit-slot value
-    logic [1:0] edit_slot;
     always_comb begin
         case (edit_cursor)
             3'd0: edit_slot = pattern[1:0];
@@ -59,7 +60,6 @@ module display_ctrl (
     end
 
     // edit slot digit: maps edit_slot to 0/1/2 for display
-    logic [3:0] edit_slot_digit;
     always_comb begin
         case (edit_slot)
             2'b00: edit_slot_digit = 4'd0; // rest

@@ -1,77 +1,51 @@
 # FPGA Rhythm Sequencer
 
-A programmable rhythm sequencer implemented in SystemVerilog on an iCE40 FPGA, built with a fully open-source toolchain.
+I started this in my digital logic course. I wanted to build a rhythm I could change from the buttons and see on the display. The tricky part was getting each press to count once and each beat to arrive at a predictable time.
 
-## Overview
+## See it run
 
-This project implements a beat sequencer with configurable tempo and time signature, displayed and controlled through a TM1638 LED/button interface. Each beat can be set to rest, normal, or accent, and the sequencer plays back the pattern in a continuous loop.
+The [hardware clip](demo/rhythm_hardware_demo.mp4) shows my course prototype. I edit a beat, change the tempo from 100 to 160 BPM, and play the pattern in 3/4 on the TM1638.
 
-## Features
+![RTL simulation changing the meter, editing the beat pattern, and playing a bar](demo/rhythm_demo.gif)
 
-- **6 tempo options:** 60, 80, 100, 120, 140, 160 BPM
-- **3 time signatures:** 2/4, 3/4, 4/4
-- **Per-beat editing:** each beat configurable as rest, normal, or accent
-- **Real-time playback** with live pattern display on 7-segment digits
-- **FSM-based control:** idle → playing ⇄ edit, playing → idle state machine
+The v2 simulation changes the meter to 3/4, accents the first beat, sets the second beat to normal, and leaves the third beat silent. It sends button presses over the TM1638 serial interface, checks the serial display bytes during setup, and reads the RTL display outputs for each beat during playback.
 
-## Hardware
+Use Python 3.11 to 3.13, Icarus Verilog, and make. Run these commands from a checkout in a path without spaces.
 
-- **FPGA:** iCE40 (UPduino v3)
-- **I/O:** TM1638 LED & key module (8 buttons, 8 7-segment digits)
-
-## Toolchain
-
-Built entirely with open-source tools:
-
-| Step | Tool |
-|------|------|
-| Synthesis | Yosys |
-| Place & Route | nextpnr |
-| Flash | iceprog |
-
-## Module Structure
-
-```
-top.sv
-├── sequencer_fsm.sv   — top-level FSM (idle / playing / edit states)
-├── bpm_divider.sv     — clock divider for tempo selection
-├── beat_counter.sv    — beat and measure counter
-├── pattern_reg.sv     — per-beat pattern storage (rest / normal / accent)
-├── display_ctrl.sv    — 7-segment display driver
-└── ledandkey.sv       — TM1638 SPI-like serial interface
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+make demo
 ```
 
-## How to Use
+The simulation writes the captured frames to `sim_build/demo/frames.json` and renders the GIF from those frames. The small simulation clock parameter makes the run faster. The animation plays the captured bar at the configured 100 BPM.
 
-### Controls
+## How it works
 
-| Button | Function |
-|--------|----------|
-| key[7] / key[6] | Increase / decrease tempo |
-| key[5] / key[4] | Cycle through time signatures |
-| key[3] | Start playback |
-| key[2] | Toggle edit mode |
-| key[1] | Move cursor to next beat (edit mode) |
-| key[0] | Change beat type: rest → normal → accent (edit mode) |
+![Rhythm Sequencer data path](docs/rhythm_data_path.svg)
 
-### Display
+1. **Keep one clock.** The board wrapper supplies 6 MHz. The tempo counter sends a one cycle enable to advance the beat. The state machine restarts the tempo counter on resume so the first interval is a full beat.
+2. **Count stable scans.** A button must appear in three complete TM1638 scans. A held button produces one press event, so a long press on Start does not toggle playback again.
 
-- **Digits 0–2 (left):** current BPM
-- **Digit 3:** time signature (0 = 2/4, 1 = 3/4, 2 = 4/4)
-- **Digits 4–7 (right):** beat pattern — dot = normal, `8` = accent, blank = rest
+The [spec](docs/spec.md) describes the editing rules, including how the cursor wraps when the meter changes.
 
-### Build & Flash
+## Controls
 
-```bash
-make        # synthesize, place-and-route, generate bitstream
-make flash  # flash to UPduino via iceprog
-```
+| TM1638 key | Action |
+| --- | --- |
+| 7 or 6 | Increase or decrease tempo |
+| 5 or 4 | Increase or decrease the number of beats |
+| 3 | Start or stop |
+| 2 | Enter edit or resume playback |
+| 1 | Select the next beat slot |
+| 0 | Cycle the slot through rest, normal, and accent |
 
-## Skills Demonstrated
+## What I measured
 
-- SystemVerilog RTL design and modular hardware architecture
-- FSM design for multi-mode interactive systems
-- Clock divider and timing logic for variable BPM
-- SPI-like serial communication with TM1638
-- Full open-source FPGA toolchain (Yosys → nextpnr → iceprog)
-- Power-on reset design for reliable FPGA initialization
+| Run | Result |
+| --- | --- |
+| [RTL simulation](results/implementation-summary.md#automated-verification) | 100 randomized seeds and 50,000 control events with no remaining mismatches. |
+| [iCE40 place and route](results/implementation-summary.md#ice40-up5k-implementation) | 478 of 5,280 logic cells. Closed the 6 MHz constraint with a reported maximum frequency of 35.14 MHz. |
+| [Physical validation](docs/hardware-validation.md) | Board checks for v2 are pending. |
+
+Use `make test` for the core, protocol, and system tests. Use `make regress` for the seed sweep. Use `make timing` with Yosys, nextpnr, and IceStorm to rebuild the iCE40 reports. The [verification plan](docs/verification-plan.md) explains what each test checks.

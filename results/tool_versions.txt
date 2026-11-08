@@ -1,0 +1,5 @@
+Yosys 0.68+post (git c12172fbae8af5e20f6fb52e3d4e92d56ed587b6)
+nextpnr-ice40 (Homebrew build; version field unavailable)
+Icarus Verilog 13.0 stable
+Python 3.11.1
+cocotb 2.0.1

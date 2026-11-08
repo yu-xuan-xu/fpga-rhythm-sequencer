@@ -5,3 +5,9 @@ products/
 **/.DS_Store
 __pycache__/
 sim_build/
+.venv*/
+artifacts/failures/
+results/*.xml
+results.xml
+results/build/top.json
+results/build/top.asc

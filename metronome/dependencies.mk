@@ -25,12 +25,14 @@
 # label="Metronome ice40 Bitstream"
 products/top.bin: \
 	top.sv \
+	rhythm_core.sv \
 	sequencer_fsm.sv \
 	bpm_divider.sv \
 	beat_counter.sv \
 	pattern_reg.sv \
 	display_ctrl.sv \
+	button_conditioner.sv \
+	tm1638_controller.sv \
 	ledandkey.sv \
-	../common/risingedge_detector.sv \
 	../common/seven_segments_hex.sv \
 	pins.pcf

@@ -1,0 +1,7 @@
+bpm,target_interval_seconds,measurement_1,measurement_2,measurement_3,mean,error_percent
+60,1.000,,,,,
+80,0.750,,,,,
+100,0.600,,,,,
+120,0.500,,,,,
+140,0.428571,,,,,
+160,0.375,,,,,

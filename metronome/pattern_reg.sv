@@ -62,8 +62,10 @@ module pattern_reg (
         end else if (state != 2'b10) begin  // not EDIT state, keep cursor reset for clean re-entry
             edit_cursor <= 3'd0;
         end else begin  // EDIT state
+            if (edit_cursor >= max_beats)
+                edit_cursor <= 3'd0;
             // next_btn determines which slot is being editted
-            if (next_btn) begin
+            else if (next_btn) begin
                 if (edit_cursor >= max_beats - 3'd1) // wrap cursor around according to max_beats
                     edit_cursor <= 3'd0;
                 else

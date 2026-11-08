@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="200" viewBox="0 0 768 200" role="img" aria-labelledby="title description">
+  <title id="title">Rhythm Sequencer data path</title>
+  <desc id="description">TM1638 key scans feed scan debounce, rhythm control, and the display output. A tempo enable advances the beat counter on one clock.</desc>
+  <rect width="768" height="200" fill="#fff"/>
+  <g fill="#fff" stroke="#707070">
+    <rect x="24" y="62" width="156" height="53"/>
+    <rect x="212" y="62" width="156" height="53"/>
+    <rect x="400" y="62" width="156" height="53" fill="#eee"/>
+    <rect x="588" y="62" width="156" height="53"/>
+    <rect x="400" y="145" width="156" height="39" fill="#f4f4f4"/>
+  </g>
+  <g fill="none" stroke="#333" stroke-width="1.5">
+    <path d="M180 88 H207 M202 84 L207 88 L202 92"/>
+    <path d="M368 88 H395 M390 84 L395 88 L390 92"/>
+    <path d="M556 88 H583 M578 84 L583 88 L578 92"/>
+    <path d="M478 145 V120 M474 125 L478 120 L482 125"/>
+  </g>
+  <g fill="#161616" font-family="Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif">
+    <text x="24" y="33" font-size="18" font-weight="650">Rhythm Sequencer data path</text>
+    <g font-size="14" text-anchor="middle">
+      <text x="102" y="84" font-weight="650">TM1638 key scan</text>
+      <text x="102" y="102" font-size="12">serial input</text>
+      <text x="290" y="84" font-weight="650">Scan debounce</text>
+      <text x="290" y="102" font-size="12">three stable scans</text>
+      <text x="478" y="84" font-weight="650">Sequencer logic</text>
+      <text x="478" y="102" font-size="12">meter, beat, and pattern</text>
+      <text x="666" y="84" font-weight="650">Display bytes</text>
+      <text x="666" y="102" font-size="12">serial output to TM1638</text>
+      <text x="478" y="162" font-weight="650">Tempo counter</text>
+      <text x="478" y="176" font-size="12">one cycle enable</text>
+    </g>
+    <text x="24" y="169" font-size="13">One 6 MHz clock on the board</text>
+  </g>
+</svg>

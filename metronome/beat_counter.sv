@@ -20,7 +20,9 @@ module beat_counter (
     always_ff @(posedge clk) begin
         if (reset) begin
             beat_count <= 3'd0; // set back to beat 0
-        end else if (state == 2'b00) begin // IDLE state, hold at beat 0 (so when START is pressed, always begin from beat 0)
+        end else if (state == 2'b00) begin // IDLE state
+            beat_count <= 3'd0;
+        end else if (beat_count >= max_beats) begin
             beat_count <= 3'd0;
         end else if (state == 2'b01 && beat_en) begin // RUNNING state, only advance when beat_en pulses
             if (beat_count >= max_beats - 3'd1) // at the last beat, wrap to beat 0
